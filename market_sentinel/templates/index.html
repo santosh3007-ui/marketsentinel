@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketSentinel | Quantitative Screener & IPO Intelligence</title>
+    <link rel="stylesheet" href="/static/css/app.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="mac-window">
+        <!-- Titlebar -->
+        <header class="mac-titlebar">
+            <div class="traffic-lights">
+                <span class="light red"></span>
+                <span class="light yellow"></span>
+                <span class="light green"></span>
+            </div>
+            <div class="app-title">
+                <span class="shield-icon">🛡️</span>
+                <strong>MarketSentinel™</strong>
+                <span class="version-tag">v2.0 • Institutional Quant Edition</span>
+            </div>
+            <div class="window-actions">
+                <button id="clearCacheBtn" class="btn-subtle" title="Clear Cache">🔄 Refresh Live Quotes</button>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="mac-content">
+            <!-- Top Controls Toolbar -->
+            <div class="toolbar">
+                <div class="market-selector">
+                    <button class="market-pill active" data-market="quick">🌟 Top Leaders</button>
+                    <button class="market-pill" data-market="nse">🇮🇳 NSE (India)</button>
+                    <button class="market-pill" data-market="bse">🇮🇳 BSE (India)</button>
+                    <button class="market-pill" data-market="nasdaq">🇺🇸 NASDAQ</button>
+                    <button class="market-pill" data-market="us_all">🇺🇸 S&P 500</button>
+                    <button class="market-pill" data-market="all">🌐 All Universes</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="customTickersInput" placeholder="Custom tickers: NVDA, AAPL, TCS.NS, RELIANCE.NS...">
+                    <button id="scanBtn" class="btn-primary">
+                        <span id="scanBtnText">⚡ Run Quant Scan</span>
+                        <div id="scanSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Summary Bar -->
+            <div class="kpi-grid">
+                <div class="kpi-card" id="topPickCard">
+                    <div class="kpi-label">🌟 Top Quantitative Pick</div>
+                    <div class="kpi-val" id="kpiTopTicker">Loading...</div>
+                    <div class="kpi-desc" id="kpiTopScore">Scanning market...</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">📈 Market Breadth</div>
+                    <div class="kpi-val" id="kpiBreadth">--</div>
+                    <div class="kpi-desc" id="kpiBreadthDesc">Bullish vs Bearish breakdown</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">🚀 Minervini VCP / Stage 2</div>
+                    <div class="kpi-val" id="kpiStage2">--</div>
+                    <div class="kpi-desc">Institutional Breakout Setups</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">💎 Elite Quality & Moat</div>
+                    <div class="kpi-val" id="kpiEliteF">--</div>
+                    <div class="kpi-desc">Piotroski ≥ 8 • Low Debt</div>
+                </div>
+            </div>
+
+            <!-- Strategy Quick Filters Bar -->
+            <div class="strategy-bar">
+                <span class="strategy-label">Institutional Strategies:</span>
+                <button class="strategy-pill active" data-strategy="all">All Stocks</button>
+                <button class="strategy-pill" data-strategy="MINERVINI_VCP">🚀 Minervini VCP & Stage 2</button>
+                <button class="strategy-pill" data-strategy="CAN_SLIM_GROWTH">🔥 CAN SLIM Growth</button>
+                <button class="strategy-pill" data-strategy="SUPERTREND_BULLISH">🟢 Supertrend Bullish</button>
+                <button class="strategy-pill" data-strategy="MAGIC_FORMULA">✨ Greenblatt Magic Formula</button>
+                <button class="strategy-pill" data-strategy="DEBT_FREE_COMPOUNDER">🛡️ Debt-Free Compounders (ROCE > 15%)</button>
+                <button class="strategy-pill" data-strategy="FORENSIC_CLEAN">🔍 Forensic Audit Clean</button>
+                <button class="strategy-pill" data-strategy="BUFFETT_MOAT">💎 Buffett Economic Moat</button>
+                <button class="strategy-pill" data-strategy="TRENDING_VALUE">📈 O'Shaughnessy Trending Value</button>
+                <button class="strategy-pill" data-strategy="VOLUME_BREAKOUT">⚡ Volume Surge (RVOL > 1.4x)</button>
+                <button class="strategy-pill" data-strategy="HIGH_RISK_DISTRESS">⚠️ Distress / Value Traps</button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" data-tab="stocksTab">📊 Quantitative Screener Rankings</button>
+                <button class="tab-btn" data-tab="iposTab">🔔 IPO Intelligence & Pipeline</button>
+                <button class="tab-btn" data-tab="studiesTab">📚 Institutional Formulas & Strategies Guide</button>
+            </div>
+
+            <!-- Tab Content 1: Stocks Table -->
+            <div id="stocksTab" class="tab-pane active">
+                <div class="table-controls">
+                    <div class="filter-group">
+                        <span class="filter-label">Verdict:</span>
+                        <button class="filter-pill active" data-filter="all">All</button>
+                        <button class="filter-pill" data-filter="STRONG BUY">Strong Buy</button>
+                        <button class="filter-pill" data-filter="BUY">Buy</button>
+                        <button class="filter-pill" data-filter="HOLD">Hold</button>
+                        <button class="filter-pill" data-filter="AVOID">Avoid</button>
+                    </div>
+
+                    <div class="filter-group">
+                        <span class="filter-label">Min Score:</span>
+                        <select id="minScoreSelect" class="filter-select">
+                            <option value="0">Any Score</option>
+                            <option value="60">≥ 60 (Buy+)</option>
+                            <option value="75">≥ 75 (Top Tier)</option>
+                        </select>
+
+                        <span class="filter-label">Max Debt/Equity:</span>
+                        <select id="maxDebtSelect" class="filter-select">
+                            <option value="999">Any Debt</option>
+                            <option value="0.2">≤ 0.2 (Virtually Debt-Free)</option>
+                            <option value="0.6">≤ 0.6 (Conservative)</option>
+                        </select>
+                    </div>
+
+                    <div class="table-search">
+                        <input type="text" id="tableFilterInput" placeholder="Filter ticker, name, sector...">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="stocksTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ticker</th>
+                                <th>Company</th>
+                                <th>Market</th>
+                                <th>Price</th>
+                                <th>Day %</th>
+                                <th>RS (0-99)</th>
+                                <th>Supertrend</th>
+                                <th>Minervini / VCP</th>
+                                <th>CAN SLIM</th>
+                                <th>Piotroski</th>
+                                <th>ROCE %</th>
+                                <th>Debt/Eq</th>
+                                <th>Quant Score</th>
+                                <th>Verdict</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stocksTableBody">
+                            <tr>
+                                <td colspan="16" class="loading-cell">
+                                    <div class="loader-container">
+                                        <div class="spinner"></div>
+                                        <span>Running institutional quantitative models...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Content 2: IPOs Table -->
+            <div id="iposTab" class="tab-pane">
+                <div class="table-controls">
+                    <div class="filter-group">
+                        <span class="filter-label">Status:</span>
+                        <button class="filter-pill active" data-ipo-filter="all">All IPOs</button>
+                        <button class="filter-pill" data-ipo-filter="ACTIVE">🟢 Open / Active</button>
+                        <button class="filter-pill" data-ipo-filter="UPCOMING">⏳ Upcoming</button>
+                        <button class="filter-pill" data-ipo-filter="RECENTLY_LISTED">✔ Recently Listed</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="iposTable">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Symbol</th>
+                                <th>Market</th>
+                                <th>Status</th>
+                                <th>Dates (Open - Close)</th>
+                                <th>Issue Size</th>
+                                <th>Price Band</th>
+                                <th>GMP / Listing Gain</th>
+                                <th>Sentiment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="iposTableBody">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Content 3: Studies Guide -->
+            <div id="studiesTab" class="tab-pane">
+                <div class="studies-cards-grid">
+                    <div class="study-card">
+                        <h3>🚀 Mark Minervini's VCP & Stage 2 Trend Template</h3>
+                        <p class="study-sub">Institutional Accumulation & Volatility Contraction</p>
+                        <p><strong>Stage 2 Template:</strong> Price &gt; 50-day &gt; 150-day &gt; 200-day SMA, 200 SMA sloped upward, within 25% of 52W high and &gt;25% above 52W low.<br>
+                        <strong>Volatility Contraction Pattern (VCP):</strong> Detects contraction where recent 5-day trading range shrinks to &lt; 50% of the 20-day range with volume dry-up, indicating seller exhaustion prior to breakout.</p>
+                    </div>
+
+                    <div class="study-card">
+                        <h3>🔥 William O'Neil CAN SLIM Growth Model</h3>
+                        <p class="study-sub">High-Velocity Earnings & Market Leadership</p>
+                        <p><strong>C:</strong> Current quarterly EPS growth $\ge 20\%$ YoY.<br>
+                        <strong>A:</strong> Annual revenue growth $\ge 18\%$ CAGR.<br>
+                        <strong>N:</strong> Near 52-week Highs (&le; 15% distance).<br>
+                        <strong>S:</strong> Volume surge RVOL $\ge 1.3\times$.<br>
+                        <strong>L:</strong> Leader Relative Strength Rating $\ge 70/99$.<br>
+                        <strong>I:</strong> Institutional sponsorship &gt; 15%.<br>
+                        <strong>M:</strong> Market trend alignment above 200-day SMA.</p>
+                    </div>
+
+                    <div class="study-card">
+                        <h3>🛡️ Debt-Free Quality Compounders (Screener.in / Trendlyne)</h3>
+                        <p class="study-sub">Clean Balance Sheets & High Capital Efficiency</p>
+                        <p>Strict criteria: <strong>Debt to Equity &lt; 0.15</strong>, <strong>Return on Capital Employed (ROCE) &gt; 18%</strong>, zero promoter pledging, and positive Free Cash Flow. Filters for self-funding businesses compounding capital at superior rates without debt hazard.</p>
+                    </div>
+
+                    <div class="study-card">
+                        <h3>📈 James O'Shaughnessy "Trending Value"</h3>
+                        <p class="study-sub">What Works on Wall Street (Value + Momentum Hybrid)</p>
+                        <p>Ranks equities by a multi-factor value composite (P/E, P/B, EV/EBITDA, and FCF Yield) combined with positive 6-month price momentum (RS &gt; 50). Avoids traditional value traps by demanding that market price action confirms the fundamental value thesis.</p>
+                    </div>
+
+                    <div class="study-card">
+                        <h3>🏛 Joseph Piotroski's 9-Point F-Score</h3>
+                        <p class="study-sub">Financial Quality & Forensic Accounting</p>
+                        <p>Evaluates 9 discrete signals across profitability (ROA, CFO, Accruals), capital structure (lower leverage, higher current ratio, zero share dilution), and operating efficiency (gross margin expansion and asset turnover). Scores 8–9 represent elite institutional grade.</p>
+                    </div>
+
+                    <div class="study-card">
+                        <h3>💰 Benjamin Graham's Value & Margin of Safety</h3>
+                        <p class="study-sub">Defensive Value Investing</p>
+                        <p>Calculates the Graham Number: $\sqrt{22.5 \times \text{EPS} \times \text{Book Value per Share}}$. Measures the margin of safety discount relative to intrinsic asset and earnings value.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deep Dive Modal -->
+        <div id="detailModal" class="modal-backdrop hidden">
+            <div class="mac-modal">
+                <div class="modal-header">
+                    <div>
+                        <h2 id="modalStockName">Stock Analysis</h2>
+                        <span id="modalStockSector" class="text-muted">Sector • Market</span>
+                    </div>
+                    <button id="closeModalBtn" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body" id="modalContent">
+                    <!-- Dynamic deep dive populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

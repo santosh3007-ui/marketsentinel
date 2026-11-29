@@ -1,0 +1,32 @@
+{
+  "name": "market-sentinel-mobile",
+  "version": "1.0.0",
+  "description": "MarketSentinel Institutional Multi-Factor Stock Screener & IPO Intelligence for iOS & Android",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "build:all": "eas build --platform all --profile production",
+    "build:android": "eas build --platform android --profile production",
+    "build:ios": "eas build --platform ios --profile production",
+    "submit:all": "eas submit --platform all --profile production"
+  },
+  "dependencies": {
+    "expo": "~58.1.0",
+    "expo-asset": "~58.0.21",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "babel-preset-expo": "~58.0.27"
+  },
+  "private": true
+}

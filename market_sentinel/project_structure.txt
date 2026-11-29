@@ -1,0 +1,28 @@
+market_sentinel/
+├── README.md
+├── requirements.txt
+├── config/
+│   ├── __init__.py
+│   ├── settings.py
+│   └── universes.py
+├── core/
+│   ├── __init__.py
+│   ├── cache.py
+│   └── logger.py
+├── data/
+│   ├── __init__.py
+│   ├── provider.py
+│   ├── scrapers.py
+│   └── ipo_engine.py
+├── analytics/
+│   ├── __init__.py
+│   ├── models.py
+│   ├── technicals.py
+│   ├── fundamentals.py
+│   └── scoring.py
+├── ui/
+│   ├── __init__.py
+│   ├── cli.py
+│   └── html_reporter.py
+├── main.py
+└── run.sh
