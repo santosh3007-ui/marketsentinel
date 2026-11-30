@@ -31,6 +31,8 @@
       },
       "permissions": [
         "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "INTERNET",
         "ACCESS_NETWORK_STATE"
       ]
     },
@@ -46,6 +48,12 @@
         "projectId": "56c2fcbd-ae29-4ddf-8279-b2cc4c32b1c9"
       }
     },
-    "owner": "santosh3007"
+    "owner": "santosh3007",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/56c2fcbd-ae29-4ddf-8279-b2cc4c32b1c9"
+    }
   }
 }

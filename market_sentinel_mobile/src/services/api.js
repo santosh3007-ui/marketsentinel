@@ -9,7 +9,12 @@ function getApiBaseUrl() {
     return configuredUrl.replace(/\/+$/, '');
   }
 
-  // 2. Live cloud API URL (works in both Expo Go and standalone App Store builds)
+  // 2. When running as a Mobile Web App / PWA, use same-origin if hosted over http/https
+  if (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.origin)) {
+    return window.location.origin;
+  }
+
+  // 3. Live cloud API URL (works in both Expo Go and standalone App Store builds)
   return PRODUCTION_API_URL;
 }
 

@@ -13,7 +13,7 @@ import {
   Dimensions
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { fetchMobileStocks, fetchMobileIPOs } from './src/services/api';
+import { fetchStockData, fetchMobileIPOs } from './src/services/api';
 
 const { width } = Dimensions.get('window');
 
@@ -22,6 +22,7 @@ export default function App() {
   const [market, setMarket] = useState('quick');
   const [stocks, setStocks] = useState([]);
   const [ipos, setIpos] = useState([]);
+  const [dataSource, setDataSource] = useState('loading'); // 'live', 'cached', 'loading'
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStock, setSelectedStock] = useState(null);
@@ -34,14 +35,16 @@ export default function App() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [stocksData, iposData] = await Promise.all([
-        fetchMobileStocks(market),
+      const [stockRes, iposData] = await Promise.all([
+        fetchStockData(market),
         fetchMobileIPOs()
       ]);
-      setStocks(Array.isArray(stocksData) ? stocksData : []);
+      setStocks(Array.isArray(stockRes?.stocks) ? stockRes.stocks : []);
+      setDataSource(stockRes?.source || 'cached');
       setIpos(Array.isArray(iposData) ? iposData : []);
     } catch (err) {
       console.warn('Error loading MarketSentinel data:', err);
+      setDataSource('cached');
     } finally {
       setLoading(false);
     }
@@ -79,9 +82,25 @@ export default function App() {
               <Text style={styles.headerSubtitle}>Institutional Quant Screener & IPOs</Text>
             </View>
           </View>
-          <TouchableOpacity style={styles.refreshBtn} onPress={loadData}>
-            <Text style={styles.refreshBtnText}>🔄</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontWeight: 'bold',
+                paddingHorizontal: 7,
+                paddingVertical: 3,
+                borderRadius: 6,
+                overflow: 'hidden',
+                color: dataSource === 'live' ? '#34d399' : '#fbbf24',
+                backgroundColor: dataSource === 'live' ? 'rgba(52, 211, 153, 0.15)' : 'rgba(251, 191, 36, 0.15)'
+              }}
+            >
+              {dataSource === 'live' ? '🟢 LIVE' : (dataSource === 'loading' ? '⏳ SYNC' : '🟡 OFFLINE')}
+            </Text>
+            <TouchableOpacity style={styles.refreshBtn} onPress={loadData}>
+              <Text style={styles.refreshBtnText}>🔄</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Main Tab Views */}

@@ -1,0 +1,19 @@
+{
+  "name": "MarketSentinel: Stock Screener",
+  "short_name": "MarketSentinel",
+  "description": "Institutional Multi-Factor Stock Screener & IPO Intelligence",
+  "start_url": "/mobile",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1422",
+  "theme_color": "#0f1422",
+  "icons": [
+    {
+      "src": "/static/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

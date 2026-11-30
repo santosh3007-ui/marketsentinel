@@ -6,7 +6,7 @@ import sys
 import os
 import webbrowser
 from pathlib import Path
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 
 # Add project root to sys.path
 BASE_DIR = Path(__file__).resolve().parent
@@ -30,6 +30,25 @@ def add_cors_headers(response):
 @app.route("/")
 def index():
     return render_template("index.html")
+
+MOBILE_PWA_DIR = BASE_DIR / "static" / "mobile_pwa"
+
+@app.route("/mobile")
+@app.route("/mobile/")
+def mobile_pwa():
+    return send_from_directory(str(MOBILE_PWA_DIR), "index.html")
+
+@app.route("/mobile/manifest.json")
+def mobile_pwa_manifest():
+    return send_from_directory(str(MOBILE_PWA_DIR), "manifest.json", mimetype="application/manifest+json")
+
+@app.route("/_expo/<path:filename>")
+def mobile_pwa_expo_assets(filename):
+    return send_from_directory(str(MOBILE_PWA_DIR / "_expo"), filename)
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory(str(MOBILE_PWA_DIR), "favicon.ico")
 
 @app.route("/api/health")
 def health_check():
