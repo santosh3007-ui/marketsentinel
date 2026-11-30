@@ -8,11 +8,14 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://marketsentinel-api-7sp6.onrender.com"
+      }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR_DEPLOYED_BACKEND_URL"
+        "EXPO_PUBLIC_API_URL": "https://marketsentinel-api-7sp6.onrender.com"
       },
       "ios": {
         "simulator": false

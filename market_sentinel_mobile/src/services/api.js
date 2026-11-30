@@ -1,34 +1,20 @@
-import Constants from 'expo-constants';
 import { INITIAL_STOCKS, INITIAL_IPOS } from '../constants/mockData';
 
+const PRODUCTION_API_URL = 'https://marketsentinel-api-7sp6.onrender.com';
+
 function getApiBaseUrl() {
-  // 1. Production / EAS Build configured HTTPS backend URL
+  // 1. EAS Build / Environment configured HTTPS backend URL
   const configuredUrl = process.env.EXPO_PUBLIC_API_URL;
   if (configuredUrl && typeof configuredUrl === 'string' && !configuredUrl.includes('YOUR_DEPLOYED_BACKEND_URL')) {
     return configuredUrl.replace(/\/+$/, '');
   }
 
-  // 2. Local development (Expo Go / Metro bundler)
-  if (typeof __DEV__ !== 'undefined' && __DEV__) {
-    try {
-      const hostUri = Constants.expoConfig?.hostUri || Constants.manifest2?.extra?.expoGo?.debuggerHost;
-      if (hostUri && typeof hostUri === 'string') {
-        const host = hostUri.split(':')[0];
-        if (host) {
-          return `http://${host}:5050`;
-        }
-      }
-    } catch (e) {
-      // Fallback to localhost
-    }
-    return 'http://127.0.0.1:5050';
-  }
-
-  // 3. Standalone release without remote backend configured -> immediate offline dataset
-  return null;
+  // 2. Live cloud API URL (works in both Expo Go and standalone App Store builds)
+  return PRODUCTION_API_URL;
 }
 
 const API_BASE_URL = getApiBaseUrl();
+const REQUEST_TIMEOUT_MS = API_BASE_URL.startsWith('https://') ? 15000 : 4000;
 
 export async function fetchStockData(market = 'quick', customTickers = null) {
   if (API_BASE_URL) {
@@ -41,7 +27,7 @@ export async function fetchStockData(market = 'quick', customTickers = null) {
       }
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       const resp = await fetch(url, { signal: controller.signal });
       clearTimeout(timeoutId);
@@ -91,7 +77,7 @@ export async function fetchIPOData(status = 'all') {
   if (API_BASE_URL) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
       const resp = await fetch(`${API_BASE_URL}/api/ipos?status=${status}`, { signal: controller.signal });
       clearTimeout(timeoutId);
       if (resp.ok) {
