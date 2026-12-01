@@ -263,17 +263,17 @@ export default function App() {
         {activeTab === 'ipos' && (
           <FlatList
             data={ipos}
-            keyExtractor={(item) => item.symbol}
+            keyExtractor={(item, idx) => `${item.symbol}-${idx}`}
             ListHeaderComponent={() => (
               <View style={{ paddingVertical: 10 }}>
                 <Text style={styles.sectionHeader}>IPO Intelligence Pipeline</Text>
-                <Text style={styles.sectionSub}>BSE • NSE • NASDAQ active & upcoming offers</Text>
+                <Text style={styles.sectionSub}>Live Zerodha / NSE • BSE • NASDAQ active & upcoming offers</Text>
               </View>
             )}
             renderItem={({ item }) => (
               <View style={styles.ipoCard}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
+                  <View style={{ flex: 1, marginRight: 8 }}>
                     <Text style={styles.ipoTitle}>{item.company_name}</Text>
                     <Text style={styles.ipoSymbol}>{item.symbol} • {item.market}</Text>
                   </View>
@@ -282,10 +282,10 @@ export default function App() {
                   </Text>
                 </View>
 
-                <View style={styles.ipoGrid}>
+                <View style={[styles.ipoGrid, { flexWrap: 'wrap', gap: 8 }]}>
                   <View>
                     <Text style={styles.ipoMetaLabel}>DATES</Text>
-                    <Text style={styles.ipoMetaVal}>{item.open_date} - {item.close_date || 'TBD'}</Text>
+                    <Text style={styles.ipoMetaVal}>{item.close_date ? `${item.open_date} – ${item.close_date}` : item.open_date}</Text>
                   </View>
                   <View>
                     <Text style={styles.ipoMetaLabel}>PRICE BAND</Text>
@@ -296,9 +296,9 @@ export default function App() {
                     <Text style={styles.ipoMetaVal}>{item.issue_size}</Text>
                   </View>
                   <View>
-                    <Text style={styles.ipoMetaLabel}>PREMIUM / GAIN</Text>
+                    <Text style={styles.ipoMetaLabel}>STATUS / GAIN</Text>
                     <Text style={[styles.ipoMetaVal, { color: '#34d399', fontWeight: 'bold' }]}>
-                      {item.listing_gain_pct ? `+${item.listing_gain_pct}% (Listing)` : (item.gmp_premium_pct ? `+${item.gmp_premium_pct}% GMP` : 'TBD')}
+                      {item.listing_gain_pct ? `+${item.listing_gain_pct}% (Listing)` : (item.gmp_premium_pct ? `+${item.gmp_premium_pct}% GMP` : (item.overall_sentiment || 'TBD'))}
                     </Text>
                   </View>
                 </View>
