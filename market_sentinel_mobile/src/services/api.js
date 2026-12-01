@@ -19,7 +19,22 @@ function getApiBaseUrl() {
 }
 
 const API_BASE_URL = getApiBaseUrl();
-const REQUEST_TIMEOUT_MS = API_BASE_URL.startsWith('https://') ? 15000 : 4000;
+const REQUEST_TIMEOUT_MS = API_BASE_URL.startsWith('https://') ? 25000 : 12000;
+
+export async function clearBackendCache() {
+  if (!API_BASE_URL) return;
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    await fetch(`${API_BASE_URL}/api/clear_cache`, {
+      method: 'POST',
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+  } catch (err) {
+    // Ignore cache clear failure
+  }
+}
 
 export async function fetchStockData(market = 'quick', customTickers = null) {
   if (API_BASE_URL) {
@@ -43,16 +58,17 @@ export async function fetchStockData(market = 'quick', customTickers = null) {
           return {
             stocks: data.stocks,
             kpis: data.kpis,
+            lastUpdated: data.last_updated || null,
             source: 'live'
           };
         }
       }
     } catch (err) {
-      // Graceful fallback to rich offline dataset
+      // Graceful fallback to offline dataset
     }
   }
 
-  // Fallback to embedded high-performance dataset
+  // Fallback to embedded dataset when offline
   let filtered = INITIAL_STOCKS;
   if (market === 'nse' || market === 'bse') {
     filtered = INITIAL_STOCKS.filter(s => s.market === 'NSE' || s.market === 'BSE');
@@ -74,11 +90,12 @@ export async function fetchStockData(market = 'quick', customTickers = null) {
       stage2_count: filtered.filter(s => s.technicals.minervini_stage_2).length,
       elite_f_count: filtered.filter(s => s.fundamentals.piotroski_f_score >= 8).length
     },
+    lastUpdated: null,
     source: 'cached'
   };
 }
 
-export async function fetchIPOData(status = 'all') {
+export async function fetchIPODataWithMeta(status = 'all') {
   if (API_BASE_URL) {
     try {
       const controller = new AbortController();
@@ -88,7 +105,11 @@ export async function fetchIPOData(status = 'all') {
       if (resp.ok) {
         const data = await resp.json();
         if (data.status === 'success' && data.ipos) {
-          return data.ipos;
+          return {
+            ipos: data.ipos,
+            lastUpdated: data.last_updated || null,
+            source: 'live'
+          };
         }
       }
     } catch (err) {
@@ -96,10 +117,15 @@ export async function fetchIPOData(status = 'all') {
     }
   }
 
-  if (status !== 'all') {
-    return INITIAL_IPOS.filter(i => i.status.toUpperCase() === status.toUpperCase());
-  }
-  return INITIAL_IPOS;
+  const fallback = status !== 'all'
+    ? INITIAL_IPOS.filter(i => i.status.toUpperCase() === status.toUpperCase())
+    : INITIAL_IPOS;
+  return { ipos: fallback, lastUpdated: null, source: 'cached' };
+}
+
+export async function fetchIPOData(status = 'all') {
+  const res = await fetchIPODataWithMeta(status);
+  return res.ipos;
 }
 
 export async function fetchMobileStocks(market = 'quick', customTickers = null) {

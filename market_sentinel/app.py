@@ -5,6 +5,8 @@ Serves the interactive macOS dashboard and provides real-time quantitative scree
 import sys
 import os
 import webbrowser
+import concurrent.futures
+from datetime import datetime, timezone
 from pathlib import Path
 from flask import Flask, render_template, request, jsonify, send_from_directory
 
@@ -107,13 +109,17 @@ def scan_stocks():
         tickers = UNIVERSES.get(market, UNIVERSES["quick"])
 
     reports = []
-    for t in tickers:
+    def _fetch_one(sym: str):
         try:
-            rep = data_provider.fetch_stock_data(t)
-            if rep:
-                reports.append(rep.to_dict())
+            rep = data_provider.fetch_stock_data(sym)
+            return rep.to_dict() if rep else None
         except Exception:
-            continue
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        for res in executor.map(_fetch_one, tickers):
+            if res:
+                reports.append(res)
 
     # Compute KPIs
     bullish = sum(1 for r in reports if r["score"]["total_score"] >= 64)
@@ -129,6 +135,7 @@ def scan_stocks():
         "status": "success",
         "market": market,
         "count": len(reports),
+        "last_updated": datetime.now(timezone.utc).isoformat(),
         "kpis": {
             "top_stock": top_stock,
             "bullish_count": bullish,
@@ -163,6 +170,7 @@ def get_ipos():
     return jsonify({
         "status": "success",
         "count": len(ipos),
+        "last_updated": datetime.now(timezone.utc).isoformat(),
         "ipos": [i.to_dict() for i in ipos]
     })
 

@@ -107,6 +107,7 @@ function initEventListeners() {
             btn.textContent = '✔ Quotes Refreshed';
             setTimeout(() => btn.textContent = '🔄 Refresh Live Quotes', 2000);
             fetchStocks(currentMarket);
+            fetchIPOs();
         } catch (err) {
             btn.textContent = '✖ Error';
         }
@@ -460,14 +461,20 @@ async function fetchIPOs(status = 'all') {
                 } else if (ipo.gmp_premium_pct !== null) {
                     const sign = ipo.gmp_premium_pct > 0 ? '+' : '';
                     gainHtml = `<span class="pos">${sign}${ipo.gmp_premium_pct}% (GMP)</span>`;
+                } else if (ipo.listing_date) {
+                    gainHtml = `<span style="color: #94a3b8;">List: ${ipo.listing_date}</span>`;
                 }
 
-                let sentimentBadge = '<span class="badge-buy">BULLISH</span>';
+                let sentimentBadge = `<span class="badge-buy">${ipo.overall_sentiment}</span>`;
                 if (ipo.overall_sentiment.includes('VERY BULLISH')) {
-                    sentimentBadge = '<span class="badge-strong-buy">🚀 VERY BULLISH</span>';
+                    sentimentBadge = `<span class="badge-strong-buy">🚀 ${ipo.overall_sentiment}</span>`;
                 } else if (ipo.overall_sentiment.includes('CAUTION')) {
-                    sentimentBadge = '<span class="badge-avoid">🔴 CAUTION</span>';
+                    sentimentBadge = `<span class="badge-avoid">🔴 ${ipo.overall_sentiment}</span>`;
+                } else if (ipo.overall_sentiment.includes('NEUTRAL')) {
+                    sentimentBadge = `<span class="badge-hold">⏳ ${ipo.overall_sentiment}</span>`;
                 }
+
+                const dateLabel = ipo.close_date ? `${ipo.open_date} to ${ipo.close_date}` : ipo.open_date;
 
                 html += `
                     <tr>
@@ -475,7 +482,7 @@ async function fetchIPOs(status = 'all') {
                         <td><span style="color: #38bdf8; font-weight: 600;">${ipo.symbol}</span></td>
                         <td><span class="market-tag">${ipo.market}</span></td>
                         <td>${statusBadge}</td>
-                        <td>${ipo.open_date} to ${ipo.close_date || 'TBD'}</td>
+                        <td>${dateLabel}</td>
                         <td>${ipo.issue_size}</td>
                         <td>${ipo.price_band}</td>
                         <td>${gainHtml}</td>

@@ -13,7 +13,7 @@ import {
   Dimensions
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { fetchStockData, fetchMobileIPOs } from './src/services/api';
+import { fetchStockData, fetchIPODataWithMeta, clearBackendCache } from './src/services/api';
 
 const { width } = Dimensions.get('window');
 
@@ -23,6 +23,8 @@ export default function App() {
   const [stocks, setStocks] = useState([]);
   const [ipos, setIpos] = useState([]);
   const [dataSource, setDataSource] = useState('loading'); // 'live', 'cached', 'loading'
+  const [ipoSource, setIpoSource] = useState('loading');
+  const [lastUpdated, setLastUpdated] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStock, setSelectedStock] = useState(null);
@@ -32,21 +34,35 @@ export default function App() {
     loadData();
   }, [market]);
 
-  const loadData = async () => {
+  const loadData = async (forceRefresh = false, customTickers = null) => {
     setLoading(true);
+    setDataSource('loading');
     try {
-      const [stockRes, iposData] = await Promise.all([
-        fetchStockData(market),
-        fetchMobileIPOs()
+      if (forceRefresh) {
+        await clearBackendCache();
+      }
+      const [stockRes, ipoRes] = await Promise.all([
+        fetchStockData(market, customTickers),
+        fetchIPODataWithMeta()
       ]);
       setStocks(Array.isArray(stockRes?.stocks) ? stockRes.stocks : []);
       setDataSource(stockRes?.source || 'cached');
-      setIpos(Array.isArray(iposData) ? iposData : []);
+      setLastUpdated(stockRes?.lastUpdated || ipoRes?.lastUpdated || null);
+      setIpos(Array.isArray(ipoRes?.ipos) ? ipoRes.ipos : []);
+      setIpoSource(ipoRes?.source || 'cached');
     } catch (err) {
       console.warn('Error loading MarketSentinel data:', err);
       setDataSource('cached');
+      setIpoSource('cached');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCustomScan = () => {
+    const q = searchQuery.trim().toUpperCase();
+    if (q) {
+      loadData(false, q);
     }
   };
 
@@ -97,11 +113,22 @@ export default function App() {
             >
               {dataSource === 'live' ? '🟢 LIVE' : (dataSource === 'loading' ? '⏳ SYNC' : '🟡 OFFLINE')}
             </Text>
-            <TouchableOpacity style={styles.refreshBtn} onPress={loadData}>
+            <TouchableOpacity style={styles.refreshBtn} onPress={() => loadData(true)}>
               <Text style={styles.refreshBtnText}>🔄</Text>
             </TouchableOpacity>
           </View>
         </View>
+
+        {dataSource === 'cached' && !loading && (
+          <TouchableOpacity
+            onPress={() => loadData(true)}
+            style={{ backgroundColor: 'rgba(251, 191, 36, 0.14)', paddingVertical: 6, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(251, 191, 36, 0.25)' }}
+          >
+            <Text style={{ color: '#fbbf24', fontSize: 11, textAlign: 'center', fontWeight: '600' }}>
+              🟡 Showing offline baseline (live server waking up or unreachable) — Tap to retry live feed
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {/* Main Tab Views */}
         <View style={styles.content}>
@@ -139,15 +166,25 @@ export default function App() {
               <Text style={styles.searchIcon}>🔍</Text>
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search ticker, name e.g. NVDA, HAL..."
+                placeholder="Filter or live-scan e.g. NVDA, HAL.NS..."
                 placeholderTextColor="#64748b"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
+                onSubmitEditing={handleCustomScan}
+                returnKeyType="search"
               />
               {searchQuery.length > 0 && (
-                <TouchableOpacity onPress={() => setSearchQuery('')}>
-                  <Text style={{ color: '#94a3b8', paddingRight: 8 }}>✕</Text>
-                </TouchableOpacity>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <TouchableOpacity
+                    onPress={handleCustomScan}
+                    style={{ backgroundColor: '#1e3a8a', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}
+                  >
+                    <Text style={{ color: '#93c5fd', fontSize: 11, fontWeight: 'bold' }}>Live Scan</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { setSearchQuery(''); loadData(false); }}>
+                    <Text style={{ color: '#94a3b8', paddingRight: 6 }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
 
@@ -267,7 +304,10 @@ export default function App() {
             ListHeaderComponent={() => (
               <View style={{ paddingVertical: 10 }}>
                 <Text style={styles.sectionHeader}>IPO Intelligence Pipeline</Text>
-                <Text style={styles.sectionSub}>Live Zerodha / NSE • BSE • NASDAQ active & upcoming offers</Text>
+                <Text style={styles.sectionSub}>
+                  {ipoSource === 'live' ? '🟢 Live Zerodha / NSE • NASDAQ Feed' : '🟡 Cached Snapshot (Tap 🔄 for live)'}
+                  {lastUpdated ? ` • ${new Date(lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+                </Text>
               </View>
             )}
             renderItem={({ item }) => (

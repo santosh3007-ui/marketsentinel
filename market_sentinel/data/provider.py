@@ -48,6 +48,15 @@ class MarketDataProvider:
             yt = yf.Ticker(ticker)
             # Fetch 1 year of daily data for 200 SMA & Minervini stage 2 template
             hist = yt.history(period="1y", interval="1d")
+            # Some BSE (.BO) tickers return sparse 1y history on Yahoo Finance; supplement from dual-listed .NS if needed
+            if (hist.empty or len(hist) < 30) and ticker.endswith(".BO"):
+                ns_hist = yf.Ticker(ticker[:-3] + ".NS").history(period="1y", interval="1d")
+                if not ns_hist.empty and len(ns_hist) >= 30:
+                    if not hist.empty:
+                        # Preserve latest BSE close on top of NSE 1y technical history
+                        latest_bo_close = float(hist["Close"].iloc[-1])
+                        ns_hist.iloc[-1, ns_hist.columns.get_loc("Close")] = latest_bo_close
+                    hist = ns_hist
             if hist.empty or len(hist) < 30:
                 log_warning(f"Insufficient historical price data for {ticker}")
                 return None
@@ -96,7 +105,7 @@ class MarketDataProvider:
             )
 
             if self.cache_enabled:
-                cache.set(cache_key, report.to_dict(), ttl=1800) # 30 min cache
+                cache.set(cache_key, report.to_dict(), ttl=300) # 5 min live cache
 
             return report
 

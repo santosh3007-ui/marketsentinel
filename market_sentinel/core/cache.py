@@ -5,6 +5,7 @@ Prevents repeated API calls, avoids rate limits, and speeds up analysis.
 import sqlite3
 import json
 import time
+import threading
 from typing import Optional, Any
 from pathlib import Path
 import numpy as np
@@ -26,10 +27,11 @@ class CacheManager:
     def __init__(self, db_path: Path = CACHE_DB_PATH, default_ttl: int = CACHE_TTL_SECONDS):
         self.db_path = db_path
         self.default_ttl = default_ttl
+        self._lock = threading.Lock()
         self._init_db()
 
     def _init_db(self):
-        with sqlite3.connect(self.db_path) as conn:
+        with self._lock, sqlite3.connect(self.db_path, timeout=15.0) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS cache_store (
                     key TEXT PRIMARY KEY,
@@ -43,7 +45,7 @@ class CacheManager:
     def get(self, key: str) -> Optional[Any]:
         now = time.time()
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with self._lock, sqlite3.connect(self.db_path, timeout=15.0) as conn:
                 cursor = conn.cursor()
                 cursor.execute("SELECT value, expires_at FROM cache_store WHERE key = ?", (key,))
                 row = cursor.fetchone()
@@ -63,18 +65,18 @@ class CacheManager:
         expires_at = time.time() + ttl
         try:
             val_str = json.dumps(value, cls=SafeJSONEncoder)
-            with sqlite3.connect(self.db_path) as conn:
+            with self._lock, sqlite3.connect(self.db_path, timeout=15.0) as conn:
                 conn.execute("""
                     INSERT OR REPLACE INTO cache_store (key, value, expires_at)
                     VALUES (?, ?, ?)
                 """, (key, val_str, expires_at))
                 conn.commit()
-        except Exception as e:
+        except Exception:
             pass
 
     def clear(self):
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with self._lock, sqlite3.connect(self.db_path, timeout=15.0) as conn:
                 conn.execute("DELETE FROM cache_store")
                 conn.commit()
         except Exception:
